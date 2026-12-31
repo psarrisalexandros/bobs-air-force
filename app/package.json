@@ -5,9 +5,11 @@
   "description": "Native wrapper (Capacitor) for Bob's Air Force",
   "scripts": {
     "www": "node build-www.mjs",
-    "sync": "node build-www.mjs && cap sync ios"
+    "sync": "node build-www.mjs && cap sync ios",
+    "sync:android": "node build-www.mjs && cap sync android"
   },
   "dependencies": {
+    "@capacitor/android": "8.5.2",
     "@capacitor/core": "8.5.2",
     "@capacitor/ios": "8.5.2"
   },

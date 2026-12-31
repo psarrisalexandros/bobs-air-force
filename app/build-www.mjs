@@ -11,6 +11,8 @@ let html = readFileSync(at('../game/outputs/Bobs_Air_Force.html'), 'utf8');
 const swap = (a, b) => { if (!html.includes(a)) throw new Error('Not found in the game page: ' + a); html = html.replace(a, () => b); };
 swap('viewport-fit=cover', 'maximum-scale=1,user-scalable=no,viewport-fit=cover');
 swap('</head><body>', '<style>:root{padding-bottom:0}html,body{background:#0d1a26;overscroll-behavior:none}body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}</style></head><body>');
+/* Older Android web views report no safe area: Capacitor gives it in variables instead. */
+html = html.replace(/env\(safe-area-inset-(top|bottom|left|right)(?:, *0(?:px)?)?\)/g, 'var(--safe-area-inset-$1,env(safe-area-inset-$1,0px))');
 const outside = html.replace(/<!--[\s\S]*?-->/g, '').match(/(?:src|href)=["']https?:[^"']*/g);
 if (outside) throw new Error('The app must work offline, but it loads ' + outside.join(', '));
 mkdirSync(at('www'), { recursive: true });

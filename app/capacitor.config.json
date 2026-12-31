@@ -8,5 +8,13 @@
     "backgroundColor": "#0d1a26",
     "allowsLinkPreview": false,
     "scrollEnabled": false
+  },
+  "android": {
+    "backgroundColor": "#0d1a26"
+  },
+  "plugins": {
+    "SystemBars": {
+      "hidden": true
+    }
   }
 }
