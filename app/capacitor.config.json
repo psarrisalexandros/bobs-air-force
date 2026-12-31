@@ -1,0 +1,12 @@
+{
+  "appId": "com.bobsairforce.game",
+  "appName": "Bob's Air Force",
+  "webDir": "www",
+  "backgroundColor": "#0d1a26",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0d1a26",
+    "allowsLinkPreview": false,
+    "scrollEnabled": false
+  }
+}
