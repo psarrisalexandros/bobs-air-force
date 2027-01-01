@@ -59,31 +59,8 @@ function planeCompare(p){
 }
 function upgradeDemo(fits,np,show,pr,have){
  const U=UP[selUp],full=Math.round(U.base*Math.pow(U.mul,show-1)/10)*10;
- return `<div class="compare"><small>${fits?'Fitted · '+lvl(selUp):'Preview on '+np.name} → ${show}</small><canvas id="pvtest" width="620" height="115"></canvas>
+ return `<div class="compare"><small>${fits?'Fitted · '+lvl(selUp):'Preview on '+np.name} → ${show}</small><canvas id="pvtest" width="930" height="456"></canvas>
  ${show===have+1&&fits?`<p class="note">${pr!==full?'<s>'+full+'</s> · Gus −'+S.deal.pct+'% · ':''}${pr} coins · ${pr<=S.coins?'Balance '+(S.coins-pr):'Need '+(pr-S.coins)}</p>`:''}</div>`
-}
-function previewWeapon(n,id){
- const el=$('pvtest'),c=el.getContext('2d'),old=pvFn,k=selUp,now=lvl(k);
- pvFn=t=>{
-  old(t);if(S.calm)t=.5;c.clearRect(0,0,el.width,el.height);c.save();c.scale(el.width/620,el.height/115);
-  [now,n].forEach((v,j)=>{
-   c.save();c.translate(52+310*j,59);c.save();c.rotate(Math.PI/2);drawPlane(c,j?id:plane().id,37,{t,[k]:v});c.restore();
-   c.strokeStyle='#ff8863';c.lineWidth=3;c.beginPath();c.arc(208,0,16,0,TAU);c.stroke();
-   if(v){
-    c.fillStyle=j?'#ffd158':'#9ddaff';c.strokeStyle=c.fillStyle;
-    if(k==='armor'){c.beginPath();c.arc(0,0,38+v*1.6,0,TAU);c.stroke()}
-    else if(k==='laser'||k==='elec'){c.lineWidth=v+1;c.beginPath();c.moveTo(34,0);for(let i=0;i<10;i++)c.lineTo(37+i*19,k==='elec'?Math.sin(i*9+t*20)*12:0);c.stroke()}
-    else{
-     const rows=k==='gun'?GUNN[v]:k==='cluster'?v*2:k==='bomb'?1:Math.min(4,v),rate=k==='gun'?[0,4,5.5,5.5,5.5,14,11,7,8][v]:2.5;
-     for(let i=0;i<rows;i++)for(let h=0;h<Math.ceil(rate*.32);h++){
-      const dx=((t*rate+h)%Math.ceil(rate*.32))/Math.ceil(rate*.32)*170;
-      const dy=(i-(rows-1)/2)*(8+(rows>2?dx*(id==='f16'?S.spread?.145:.023:.085):0));c.fillRect(35+dx,dy-2,k==='bomb'?8+v*3:11,k==='bomb'?7+v:5)
-     }
-    }
-   }
-   c.restore()
-  });c.restore()
- }
 }
 function skillGain(k,n){
  const value=v=>({bomb:(20*(1-.08*v)).toFixed(1)+'s',dodge:'+'+3*v+'%',aim:'+'+5*v+'%',magnet:(v?34+32*v:0)+'px',luck:(8.5+v*1.5)+'%',coin:'+'+6*v+'%'})[k];
@@ -98,16 +75,30 @@ function fallbackCrew(pv){
  const c=pv.getContext('2d'),w=pv.width,h=pv.height;pvFn=t=>{
  c.clearRect(0,0,w,h);c.save();c.translate(w/2,h/2);if(crewTab==='wing'||crewTab==='paint')drawPlane(c,crewTab==='wing'?wingId():S.plane,h*.39,{t});else face(c,crewTab==='co'?'PRU':'BOB',0,0,h*.36);c.restore()};pvFn(T)
 }
+/* One bomb button on the side you like, or one on each side. */
+const bombSide=()=>S.both?'both':S.left?'left':'right';
+function setBombSide(v){S.both=v==='both';if(!S.both)S.left=v==='left';save();layoutControls();settings()}
+function bombSideRow(){
+ return `<h2 style="font-size:15px;margin-top:8px">Bomb button</h2><div class="two" style="grid-template-columns:repeat(3,1fr)">${[['left','Left'],['both','Both sides'],['right','Right']].map(q=>`<button data-side="${q[0]}" class="${bombSide()===q[0]?'sel':''}">${q[1]}</button>`).join('')}</div>`
+}
+/* The second button shows what the first one shows. */
+function twinBomb(){
+ if(!S.both)return;const a=$('bomb'),b=$('bomb2'),set=(o,k,v)=>{if(o[k]!==v)o[k]=v};
+ set(b,'className',a.className);const bc=a.style.getPropertyValue?.('--bc');if(bc&&b.bc!==bc){b.bc=bc;b.style.setProperty('--bc',bc)}
+ set($('bombtxt2'),'textContent',$('bombtxt').textContent);set($('led2'),'className',$('led').className);
+ const l=$('led').children,m=$('led2').children;for(let i=0;i<5;i++)if(l[i]&&m[i])set(m[i],'className',l[i].className);
+ set($('bring2').style,'strokeDashoffset',$('bring').style.strokeDashoffset)
+}
 function settingsExtras(){
  return `<h2>Flight controls</h2><button data-a="offset">Finger offset · ${S.offset}px</button>
- <div class="two"><button data-tg="left">Left handed · ${S.left?'On':'Off'}</button><button data-tg="calm">Less motion · ${S.calm?'On':'Off'}</button></div><button data-a="controls">Check controls</button><button data-a="backup">Review last backup</button>`
+ <button data-tg="calm">Less motion · ${S.calm?'On':'Off'}</button><button data-a="controls">Check controls</button><button data-a="backup">Review last backup</button>`
 }
 function controls(){
  panel(`<h2>Check controls</h2><p>Move the marker. Release to reset. No progress is recorded.</p><canvas id="pvpad" width="320" height="370"></canvas><button class="go" data-a="settings">Done</button>`);
  const pad=$('pvpad'),c=pad.getContext('2d');let start=null;
- function paint(x=160,y=210){c.clearRect(0,0,320,370);c.strokeStyle=skyblue;c.lineWidth=2;c.beginPath();c.arc(x,y,15,0,TAU);c.stroke();c.fillStyle=amber;c.fillRect(x-3,y-3,6,6);c.font='bold 14px sans-serif';c.fillText('BOMB',S.left?17:252,338);if(S.ctrl==='fixed'){c.beginPath();c.arc(S.left?242:78,282,50,0,TAU);c.stroke()}}
+ function paint(x=160,y=210){c.clearRect(0,0,320,370);c.strokeStyle=skyblue;c.lineWidth=2;c.beginPath();c.arc(x,y,15,0,TAU);c.stroke();c.fillStyle=amber;c.fillRect(x-3,y-3,6,6);c.font='bold 14px sans-serif';for(const x of S.both?[17,252]:[S.left?17:252])c.fillText('BOMB',x,338);if(S.ctrl==='fixed'){c.beginPath();c.arc(S.left?242:78,S.both?232:282,50,0,TAU);c.stroke()}}
  function drag(e){const r=pad.getBoundingClientRect(),x=(e.clientX-r.left)*320/r.width,y=(e.clientY-r.top)*370/r.height;
- if(e.type==='pointerdown'){pad.setPointerCapture?.(e.pointerId);start=S.ctrl==='fixed'?[S.left?242:78,282]:[x,y]}
+ if(e.type==='pointerdown'){pad.setPointerCapture?.(e.pointerId);start=S.ctrl==='fixed'?[S.left?242:78,S.both?232:282]:[x,y]}
  if(!start)return;S.ctrl==='finger'?paint(x,y-(e.pointerType==='mouse'?0:S.offset)):paint(160+clamp(x-start[0],-42,42)*3,210+clamp(y-start[1],-42,42)*3)}
  for(const ev of ['pointerdown','pointermove'])pad.addEventListener(ev,drag);
  for(const ev of ['pointerup','pointercancel'])pad.addEventListener(ev,()=>{start=null;paint()});paint()
@@ -163,6 +154,7 @@ function previewSave(backup){
 }
 function action(b,d,a){
  if(a!=='erase')pendingReset=false;
+ if(d.side){setBombSide(d.side);return true}
  if(mode==='over'&&G?.logged&&S.log.length&&!S.log.at(-1).choice&&a!=='dbl'){S.log.at(-1).choice=d.replay?'replay':d.bb?'advice':a||'';save()}
  if(d.filter){mapFilter=d.filter;missions();return true}
  if(d.region!==undefined){const i=+d.region;if(expanded.has(i))expanded.delete(i);else expanded.add(i);mapFocus=1+i*5;missions();return true}
@@ -213,7 +205,7 @@ function action(b,d,a){
  case 'cancelSave':pendingSave=null;settings();break;
  case 'acceptSave':if(pendingSave)replacePilot(pendingSave);break;
  case 'reset':pendingReset=true;panel(`<div class="card"><h2>Start over?</h2><p>This resets flights, coins, crew, upgrades, records and medals. Permanent purchases stay with this device. A backup will be kept.</p><button class="go" data-a="settings">Cancel</button><button data-a="erase">Erase pilot progress</button></div>`,1);break;
- case 'erase':if(pendingReset){pendingReset=false;replacePilot(Object.assign(initial(),{ctrl:S.ctrl,left:S.left,offset:S.offset,calm:S.calm}))}break;
+ case 'erase':if(pendingReset){pendingReset=false;replacePilot(Object.assign(initial(),{ctrl:S.ctrl,left:S.left,both:S.both,offset:S.offset,calm:S.calm}))}break;
  default:return false
  }
  return true

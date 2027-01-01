@@ -22,11 +22,12 @@ L[3]='<style>'+fonts+'</style>'
 before(90,mod('theme.css'))
 tail(90,'</head><body>')
 L[108]='<script id="three">'+read("three128.js")+'</script>'
-rep(179,'{coins:0',"{version:2,offset:55,left:false,calm:false,side:-1,spread:false,pin:'',seen:{},loss:{},flown:{},log:[],captures:{},cleared:0,coins:0")
+rep(179,'{coins:0',"{version:2,offset:55,left:false,both:false,calm:false,side:-1,spread:false,pin:'',seen:{},loss:{},flown:{},log:[],captures:{},cleared:0,coins:0")
 cut(180,182,mod('progress.js'))
 rep(1074,'function startLevel(o)','function baseFlight(o)')
 rep(1078,'setTimeout(','later(')
 rep(1080,'inp.bx=84','inp.bx=S.left?W-84:84')
+rep(1080,'inp.by=H-110','inp.by=H-(S.both?225:110)')
 rep(1094,'if(e.flee||e.dive)return;', 'if(e.flee||e.dive||e.gone||protectTarget(e))return;')
 rep(1095,'Object.keys(PICK)','pickupOptions()')
 rep(1098,'p.hp-=d;',"""if(b.ops){if(b.safe>0)return;d=effectiveHit(b,d)}p.hp-=d;""")
@@ -55,7 +56,7 @@ rep(1150,'b.ft=1.15','b.ft=b.ops&&b.kind==="carrier"&&b.first===0?2.45:1.15')
 rep(1154,'let tx,ty;if(best)',"if(q.guard&&G.fr)best=G.en.filter(e=>!e.ground&&!e.gone&&e.y<G.fr.y).sort((a,b)=>Math.hypot(a.x-G.fr.x,a.y-G.fr.y)-Math.hypot(b.x-G.fr.x,b.y-G.fr.y))[0]||best;let tx,ty;if(best)")
 rep(1157,'if(z.hp>0&&','if((!b.ops||i===b.act)&&z.hp>0&&')
 rep(1165,"if(k.k==='beam')","if(k.k==='laser'||k.k==='elec')m[k.k]=1;else if(k.k==='beam')")
-rep(1166,"G.msg=[PICK[k.k][0],1.2]","G.pickup=[PICK[k.k][0],2.6]")
+rep(1166,"G.msg=[PICK[k.k][0],1.2]","G.pickup=[pickupLabel(k.k),2.6]")
 rep(1174,'S.tries--;','S.loss[G.L]=(S.loss[G.L]||0)+1;recordRun(false);S.tries--;')
 rep(1176,'S.rk={};','S.rk={};S.loss={};')
 rep(1179,'function levelClear(){','function levelClear(){if(G.paid)return;G.paid=1;')
@@ -144,10 +145,18 @@ cut(1828,1829,'}')
 exec(read('hooks.py'))
 exec(read('world_hooks.py'))
 exec(read('faces_hooks.py'))
-L[1831]='\n'.join(mod(n) for n in ('world.js','missions.js','flight.js','boss.js','display.js','messages.js','rewards.js','menus.js','faces.js'))+'\n'+L[1831]
+L[1831]='\n'.join(mod(n) for n in ('world.js','missions.js','flight.js','boss.js','display.js','messages.js','rewards.js','menus.js','demo.js','faces.js'))+'\n'+L[1831]
 # Preserve attribution in the self-contained HTML.
 tail(1832,'\n<!--\n'+'\n'.join(read(n+'.license').replace('--','—')for n in ('three','blackopsone','chakrapetch'))+'\n-->\n</body></html>')
-data='\n'.join(L[1:]);Path('game.js').write_text(data.split('<script>')[1].split('</script>')[0])
+data='\n'.join(L[1:])
+# A twin of the bomb button for the other side: same drawing, same rules, its own ids.
+i=data.index('<div id="bombwrap">');j=data.index('</div></div>',i)+12;twin=data[i:j];ids=re.findall(r' id="(\w+)"',twin)
+for n in ids: twin=twin.replace(f'id="{n}"',f'id="{n}2"').replace(f'url(#{n})',f'url(#{n}2)')
+twin=twin.replace('id="bombwrap2"','id="bombwrap2" style="display:none"',1)
+css,rest=data[:i].rsplit('</style>',1)
+for n in ids: css=re.sub(rf'#{n}(?![\w-])(?=[^{{}};"\']*{{)',f':is(#{n},#{n}2)',css)
+data=css+'</style>'+rest+data[i:j]+twin+data[j:]
+Path('game.js').write_text(data.split('<script>')[1].split('</script>')[0])
 subprocess.run(['node','--check','game.js'],check=True)
 (root/'Bobs_Air_Force.html').write_text(data)
 

@@ -69,3 +69,5 @@ summary b{float:right}
   #stage .scr.launchRoom{bottom:calc(122px + env(safe-area-inset-bottom,0px))}
   #stage #ui>.launch{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 }
+.lean canvas{height:104px;object-fit:contain}
+#bomb,#bomb2{touch-action:none}

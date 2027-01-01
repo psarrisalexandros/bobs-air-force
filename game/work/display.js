@@ -13,6 +13,13 @@ function ringHUD(x,y,r,c,width=2,f=1){
 function guideHUD(x,y,x2,y2,c,w=1.6){
  cx.beginPath();cx.lineWidth=w;cx.strokeStyle=c;cx.moveTo(x,y);cx.lineTo(x2,y2);cx.stroke()
 }
+/* How many of each boost count. Extra barrels stop at seven streams, so strong guns need fewer. */
+function boostMax(k){return k==='beam'?clamp(7-GUNN[lvl('gun')]-(G.extra||0),1,4):{thick:2,rapid:2,wing:2,shield:3}[k]||1}
+function boostCount(k){const n=boostMax(k),v=Math.min(n,G.tmp[k]||0);return v+'/'+n}
+function pickupLabel(k){
+ if(k==='fix')return 'REPAIR · '+Math.ceil(100*G.hp/G.maxHp)+'%';
+ return PICK[k][0]+' · '+boostCount(k)+((G.tmp[k]||0)>=boostMax(k)?' MAX':'')
+}
 const boostIcon={beam:'+1',thick:'●',rapid:'»',wing:'W',shield:'S',fix:'+',elec:'ϟ',laser:'L'};
 function drawPickups(){
  for(const p of G.pk){
@@ -98,10 +105,10 @@ function flightHUD(m){
  const u=G.md==='endless'?1-(G.nextLeg-G.runClock)/90:G.t/G.dur;
  if(!b){rectHUD(9,51,230,3,'#182836');rectHUD(9,51,230*clamp(u,0,1),3,amber)}
  if(G.combo>=5){ink('Combo '+G.combo+' · +'+Math.min(8,Math.floor(G.combo/5))+' per kill',350,68,amber,11,'right');rectHUD(252,72,98*clamp(G.cT/2.8,0,1),3,amber)}
- const active=Object.entries(G.tmp).filter(([k,v])=>v).map(([k,v])=>boostIcon[k]+(v>1?'×'+v:'')).join('  ');
+ const active=Object.entries(G.tmp).filter(([k,v])=>v).map(([k])=>boostIcon[k]+' '+boostCount(k)).join('   ');
  if(active)ink('TEMP  '+active,10,69,mint,10,'left',194);
  if(G.warning||G.msg&&!G.tut){const msg=G.warning?.text||G.msg[0];rectHUD(28,78,304,27);ink(msg,180,96,G.warning?amber:cream,13,'center',288)}
- if(G.pickup)ink(G.pickup[0]+(G.pickup[0]==='REPAIR'?'':' · TEMP'),180,H-83,mint);
+ if(G.pickup){const max=G.pickup[0].endsWith('MAX'),c=max?amber:mint,w=32+G.pickup[0].length*8;rectHUD(180-w/2,H-99,w,24);ink(G.pickup[0],180,H-82,c,13)}
  if(G.nogun)ink('CAMERA · GUNS OFF',180,H-57,skyblue,10);
  rectHUD(129,H-43,102,29);ink(G.auto?'AUTO':G.focus?'YOU · FOCUS':'YOU',180,H-23,G.auto?skyblue:amber,15);
  const label=$('bombtxt');if(!G.bombName)G.bombName=label.textContent;const next=G.bombCd>0?Math.ceil(G.bombCd)+' s':G.bombName;if(label.textContent!==next)label.textContent=next;

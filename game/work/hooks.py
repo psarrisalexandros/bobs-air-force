@@ -115,3 +115,17 @@ tail(981, "if(!LIVE3)paintStrip(c,...T(x+22,wy));")
 rep(1229,"if(G.rc){G.rc.t-=dt;if(G.rc.t<=0)G.rc=null}else if(G.rq.length){G.rc=G.rq.shift();G.rc.t=Math.max(2.6,G.rc.txt.length*.06);sfx('radio');if(G.rc.v)voice(G.rc.v)}","readStep(dt);")
 rep(1231,"G.lowSaid=1;","G.lowSaid=1;G.rc=null;G.rq=[];")
 rep(1241,"if(ok){","if(ok&&u.t>=readTime(TUT[u.i][0],3)){")
+# The demonstration is a small flight, so the two models take less room.
+rep(1797,'<div class="two"><canvas class="pv" id="pv2"','<div class="two lean"><canvas class="pv" id="pv2"')
+# The bomb button can sit on the left, on the right or on both sides.
+rep(1748,"$('bomb').addEventListener('pointerdown',e=>{e.preventDefault();useBomb()});","for(const id of ['bomb','bomb2'])$(id).addEventListener('pointerdown',e=>{e.preventDefault();useBomb()});")
+rep(1808,'<h2 style="font-size:15px;margin-top:8px">Sound and feel</h2>','${bombSideRow()}<h2 style="font-size:15px;margin-top:8px">Sound and feel</h2>')
+# Slow motion (big bomb, second boss phase, the Baron) is for the world, never for the finger that flies the plane.
+rep(1733,'dt*=.3}T+=dt;','dt*=.3;G.stretch=1/.3}else if(G)G.stretch=1;T+=dt;')
+rep(1110,'let vx=0,vy=0;','let vx=0,vy=0;const pd=AUTO?dt:dt*(G.stretch||1);')
+rep(1111,'sp*dt*1.6','sp*pd*1.6')
+for a,b in (('vx*sp*dt','vx*sp*pd'),('vy*sp*dt','vy*sp*pd'),('(G.py-G.ly)/dt/sp','(G.py-G.ly)/pd/sp'),('(G.px-G.lx)/dt/sp','(G.px-G.lx)/pd/sp'),('(G.px-G.lx)/(dt||.016)','(G.px-G.lx)/(pd||.016)'),('(G.rt||0)+dt','(G.rt||0)+pd')): rep(1114,a,b)
+# The screen shake must not move the finger either, and another finger leaving the glass must not drop the plane.
+rep(1733,"st.transform='translate('+(Math.random()*2-1)*sk*.6+'px,'+(Math.random()*2-1)*sk*.6+'px)';else if(st.transform)st.transform=''","{SHK=[(Math.random()*2-1)*sk*.6,(Math.random()*2-1)*sk*.6];st.transform='translate('+SHK[0]+'px,'+SHK[1]+'px)'}else if(st.transform){SHK=[0,0];st.transform=''}")
+rep(1736,'function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}','let SHK=[0,0];function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left+SHK[0])/r.width*W,(e.clientY-r.top+SHK[1])/r.height*H]}')
+rep(1747,"addEventListener('pointercancel',()=>{","addEventListener('pointercancel',e=>{if(e.pointerId!==pid)return;")

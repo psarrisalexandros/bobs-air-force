@@ -2,7 +2,8 @@
 function later(fn,ms){(G.queue??=[]).push({fn,t:ms*.001})}
 function resetInputs(){Object.assign(inp,{on:false,down:false,jx:0,jy:0,keys:{}});pid=null;$('joy').firstChild.style.transform='';if(S.ctrl!=='fixed')$('joy').hidden=true}
 function layoutControls(){
- const s=$('bombwrap').style;s.left=S.left?'12px':'auto';s.right=S.left?'auto':'12px';
+ for(const [id,left]of [['bombwrap',S.left],['bombwrap2',!S.left]]){const s=$(id).style;s.left=left?'12px':'auto';s.right=left?'auto':'12px'}
+ $('bombwrap2').style.display=S.both?'':'none';
  $('stage').classList.toggle('calm',S.calm)
 }
 function startLevel(o={}){
@@ -27,6 +28,7 @@ function audioCue(kind){
  tone('sine',a,b,t,v)
 }
 function runtimeUI(dt){
+ twinBomb();
  keepHome();
  if(AU.mg?.gain&&AU.ctx){
   const duck=mode==='pause'||mode==='leg'?.13:mode==='play'&&(G.warning||G.rc||G.hp<G.maxHp*.25)?.22:.48;
