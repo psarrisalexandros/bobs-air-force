@@ -66,9 +66,6 @@ function missionStep(dt){
    else if(c.y<=f.y+9){f.hp=Math.min(f.max,f.hp+f.max*.4);m.crate=null;warnFlight('Bomber repaired',1)}}
  }
 }
-function warnFlight(text,seconds=1.6){
- G.warning={text,time:seconds};G.warnings++;audioCue('warn')
-}
 function onceAt(tag,time,fn){if(G.t>=time&&!G.flag[tag]){G.flag[tag]=true;fn()}}
 function missionUnit(k,x,tag,options={}){
  spawn(k,x,-27,{tag,cy:-27,ph:0,dir:x>180?-1:1,hy:130,bT:1,pop:0,...options});const e=G.en[G.en.length-1];e.marked=1;return e
@@ -149,7 +146,7 @@ function missionEvents(dt){
  case 21:at(4,()=>{ground('radar',70,'radar');unit('heavy',284,'cache',{ft:999,mute:1})});break;
  case 23:at(8,()=>G.lightsUntil=18);break;
  case 24:at(27,()=>warnFlight('Watch for the rocket launch'));break;
- case 26:at(17,()=>{unit('ufo',160,'visitor',{hy:160,dir:1});G.rc=null;G.rq=[]});break;
+ case 26:at(17,()=>{unit('ufo',160,'visitor',{hy:160,dir:1})});break;
  case 27:at(4,()=>ground('biker',240,'bike'));break;
  case 28:at(14,()=>{m.crate={x:G.px<180?254:106,y:H-10};warnFlight('Take the repair or let it reach your wing')});break;
  case 29:at(29,()=>warnFlight('Alien panel on approach'));break;

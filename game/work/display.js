@@ -78,6 +78,7 @@ function drawFlightOverlay(){
  if(G.kick>0&&!G.nogun&&S.q!=='low'){const n=Math.min(7,GUNN[lvl('gun')]+G.tmp.beam+(G.extra||0));for(let i=0;i<n;i++)glowDot(cx,G.px+(i-(n-1)/2)*8,G.py-22,G.kick*78,'#ffc549')}
  if(totalStars()>=150&&!G.dead)ink('★',G.px,G.py+17,amber,10);
  if(G.focus>0||G.aligned>0)ringHUD(G.px,G.py,27,G.focus?mint:cream,2,G.focus?G.focus*.5:G.aligned/.6);
+ drawRadioCard();
  // Draw hostile fire last, with a dark rim and a diamond for homing rounds.
  for(const q of G.eb){
   const r=q.r+1.6;cx.save();cx.translate(q.x,q.y);
@@ -108,11 +109,10 @@ function flightHUD(m){
 }
 function radarOverlay(m){
  const q=G.signal||G.intercept;
- if(q)ink('▼',q.x,129,amber,22);
+ if(q)ink('▼',q.x,G.rc&&cardClear()&&q.x<290?186:129,amber,22);
  if(G.spot>0)ink('TRACKED',G.px,G.py-35,coral);
  if(plane().id==='f117'&&G.lockTime>0)ink('LOCK '+Math.max(0,.8-G.lockTime).toFixed(1)+'s',G.px,G.py-35,skyblue);
  if(G.lightsUntil>G.t)for(let i=0;i<7;i++)ringHUD(24+i*52,146+Math.sin(i*.48)*25,3,amber);
- if(!G.tut&&!G.warning&&!G.msg&&!G.bossObj&&!G.tg.length&&!G.count&&!G.ms.exit&&G.py>212&&G.eb.every(e=>e.y>155||e.x>250))drawRadioCard()
 }
 function fieldCues(m,b){
  if(G.md==='weekly')return;

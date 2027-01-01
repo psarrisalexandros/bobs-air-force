@@ -15,7 +15,6 @@ rep(1493,'In the finished game this plays a short advert. Test build: it is free
 rep(1386,'e.flee=1;', 'G.gotBaron=true;e.flee=1;')
 rep(1751,"if(e.key===' ')useBomb();","if(e.key===' '&&mode==='play'){e.preventDefault();useBomb()}")
 
-tail(1830,'\nfunction drawRadioCard(){'+original.read_text().split('\n')[1263]+'}\n')
 rep(1282,'{if(G.spot<=0)', '{e.lock=(e.lock||0)+dt;G.lockTime=e.lock;if(plane().id!=="f117"||e.lock>.8){if(G.spot<=0)')
 rep(1282,'G.spot=2.5}}','G.spot=2.5}}else e.lock=0}')
 before(1281,'G.lockTime=0;')
@@ -112,3 +111,7 @@ rep(1716,'w=q.r*2.1,h=q.r*6','w=Math.min(7,q.r*1.65),h=Math.min(25,q.r*4.8)')
 rep(242,'this.c.putImageData(cd,0,0);','this.c.save();this.c.setTransform(1,0,0,1,0,0);this.c.putImageData(cd,0,0);this.c.restore();')
 # The fallback renderer shares the terrain texture but has no 3D airfield mesh.
 tail(981, "if(!LIVE3)paintStrip(c,...T(x+22,wy));")
+# Messages stay long enough to be read. See messages.js.
+rep(1229,"if(G.rc){G.rc.t-=dt;if(G.rc.t<=0)G.rc=null}else if(G.rq.length){G.rc=G.rq.shift();G.rc.t=Math.max(2.6,G.rc.txt.length*.06);sfx('radio');if(G.rc.v)voice(G.rc.v)}","readStep(dt);")
+rep(1231,"G.lowSaid=1;","G.lowSaid=1;G.rc=null;G.rq=[];")
+rep(1241,"if(ok){","if(ok&&u.t>=readTime(TUT[u.i][0],3)){")
