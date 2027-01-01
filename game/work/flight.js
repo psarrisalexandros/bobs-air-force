@@ -27,6 +27,7 @@ function audioCue(kind){
  tone('sine',a,b,t,v)
 }
 function runtimeUI(dt){
+ keepHome();
  if(AU.mg?.gain&&AU.ctx){
   const duck=mode==='pause'||mode==='leg'?.13:mode==='play'&&(G.warning||G.rc||G.hp<G.maxHp*.25)?.22:.48;
   if(AU.duck!==duck){AU.duck=duck;AU.mg.gain.setTargetAtTime(duck,AU.ctx.currentTime,.11)}
@@ -66,7 +67,7 @@ function legChoice(){
 }
 function changeSector(buff){
  G.traveled+=BG.dist-G.d0;G.leg++;
- G.L=1+5*((6+G.leg-1)%12);initBg(G.L);G.d0=BG.dist;
+ G.L=1+5*((6+G.leg-1)%12);sectorWorld(G.leg);G.d0=BG.dist;
  Object.assign(G,{phase:'waves',boss:false,bw:null,done:0,bossObj:null,spT:3,nextLeg:G.runClock+90,spw:new Set(),tr:null,trT:G.t+14,en:[],eb:[],pb:[],pk:[],brk:[],dec:[],tg:[],queue:[],extra:buff?1:0});
  if(!buff)G.hp=Math.min(G.maxHp,G.hp+G.maxHp*.35);G.ms.done=false;G.inv=3;
  AU.reg=regionOf(G.L);weatherStart();setMusic('battle');resumeFlight()

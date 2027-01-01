@@ -142,8 +142,9 @@ rep(1826,'if(S.coins>=p.price)','if(p&&!S.planes.includes(p.id)&&S.coins>=p.pric
 rep(1826,'S.planes.push(p.id);','S.planes.push(p.id);if(S.pin===p.id)S.pin="";')
 cut(1828,1829,'}')
 exec(read('hooks.py'))
+exec(read('world_hooks.py'))
 exec(read('faces_hooks.py'))
-L[1831]='\n'.join(mod(n) for n in ('missions.js','flight.js','boss.js','display.js','rewards.js','menus.js','faces.js'))+'\n'+L[1831]
+L[1831]='\n'.join(mod(n) for n in ('world.js','missions.js','flight.js','boss.js','display.js','rewards.js','menus.js','faces.js'))+'\n'+L[1831]
 # Preserve attribution in the self-contained HTML.
 tail(1832,'\n<!--\n'+'\n'.join(read(n+'.license').replace('--','—')for n in ('three','blackopsone','chakrapetch'))+'\n-->\n</body></html>')
 data='\n'.join(L[1:]);Path('game.js').write_text(data.split('<script>')[1].split('</script>')[0])

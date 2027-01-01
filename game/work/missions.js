@@ -126,7 +126,7 @@ function missionEvents(dt){
  if(m.k==='convoy'){
   for(const sec of [3,L===32?4.7:20])onceAt('wave'+sec,sec,()=>{warnFlight((sec===3?'Wave 1 • ':'Wave 2 • ')+(L===22?'Tunnel opens':L===52?'Follow the flare':bgKind<2?(sec===3?'Left':'Right'):'Follow the road'),1.9);G.signal={x:bgKind<2||L===22||L===52?(sec===3?91:269):180,time:2}});
   for(const e of G.en)if(e.mc&&!e.gone){
-   if(L===32){e.wx=220+(e.group===1?-1:1)*Math.max(0,100-e.t*12);e.wy-=e.v*dt}
+   if(L===32){e.wx=220+(e.group===1?-1:1)*Math.max(19,100-e.t*12);e.wy-=e.v*dt}
    if(L===47&&G.diverted)e.v=3;
    
   }

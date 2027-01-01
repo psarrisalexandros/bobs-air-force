@@ -189,19 +189,8 @@ function ambientCues(oval,b){
   }
   if(G.L===40&&b)for(let i of [-1,1])for(let j=0;j<8;j++)oval(b.x+i*(56+j*3),b.y+79+((T*68+j*11)%83),4+j,1.7,'#eefaff44')
  }
- if(bgKind===2&&G.L>=41){
-  for(const d of [0,1]){const x=69+d*228+G.gx,y=(BG.dist+320*d)%880-56;ringHUD(x,y,30,'#f4d29344',4);ringHUD(x+10,y-23,13,'#f4d29344',3)}
- }
  if(bgKind===3&&G.L>=46&&(!b||!b.beam)){
   for(let i=0;i<10;i++)oval((44*i+24*Math.sin(T+i)+55)%W,(BG.dist+i*73)%H,3,1.3,'#f6df8290')
- }
- if(bgKind===4&&G.L>=51){
-  const y=(BG.dist+200)%810-50,x=298+G.gx;
-  guideHUD(x,y-23,x-8,y+13,'#29374399');guideHUD(x,y-23,x+8,y+13,'#29374399');oval(x,y-23,3,3,Math.sin(T*4)>0?'#ff8b54':'#992f25')
- }
- if(bgKind===5&&G.L>=56)for(let j=0;j<4;j++){
-  const x=55+(j*97)%295+G.gx,y=(BG.dist+213*j)%870-50;
-  oval(x,y,17+4*j,11+3*j,'#391e322b');oval(x,y+5,16+4*j,10+3*j,'#ffdea02b')
  }
 }
 
