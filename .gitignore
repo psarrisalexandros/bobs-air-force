@@ -7,3 +7,4 @@ game/work/game.js
 *.p8
 *.mobileprovision
 .DS_Store
+docs/icon/*.png
