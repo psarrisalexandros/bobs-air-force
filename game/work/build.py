@@ -124,7 +124,7 @@ rep(1763,"${NIC[x[2]]}","${NIC[x[2]]||NIC.fly}")
 rep(1763,"${x[3]?' dot':''}","${x[3]&&unseen(x[2])?' dot':''}")
 rep(1765,'pvFn=null;', 'pvFn=null;if(NAVK&&NAVK!=="home")markVisited(NAVK);')
 rep(1766,',9000',',Math.max(2600,1400+t.length*70)')
-cut(1768,1769,"function placeToast(){const el=$('toast');el.style.top='auto';el.style.bottom=(ui.querySelector?.('.nb')?'78px':'8px')}")
+cut(1768,1769,mod('toast.js'))
 cut(1772,1774)
 # The buy button sits in the comparison below, always in sight, not at the end of the scrolling text.
 rep(1785,'${S.plane===p.id?\'<button disabled>In use</button>\':own?\'<button class="go" data-a="usep">Fly this one</button>\':`<button class="go" data-a="buyp" ${S.coins<p.price?\'disabled\':\'\'}>Buy · ${p.price}</button>`}</div></div>`);','</div></div>`);')

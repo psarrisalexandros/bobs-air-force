@@ -96,7 +96,6 @@ rep(1751,"if(e.key==='Escape'&&mode==='pause')", "if(e.target?.tagName==='TEXTAR
 rep(1118,'G.spin=(G.spin||0)+.7;',"""G.spin=(G.spin||0)+.7;if(S.q!=='low'&&G.fireT>.09&&!S.calm){G.smoke={t:G.runClock,x:G.px,y:G.py-24}}""")
 
 rep(1765,"NAVK='';slide=0;", """const launch=ui.querySelector?.('.launch');if(launch){launch.parentElement.classList.add('launchRoom');ui.appendChild(launch)}NAVK='';slide=0;""")
-rep(1768,"(ui.querySelector?.('.nb')?'78px':'8px')","(ui.querySelector?.('.launch')?'calc(134px + env(safe-area-inset-bottom,0px))':ui.querySelector?.('.nb')?'calc(78px + env(safe-area-inset-bottom,0px))':'8px')")
 rep(1495,'function uiAct2(b,d,a){','function uiAct2(b,d,a){')
 
 
