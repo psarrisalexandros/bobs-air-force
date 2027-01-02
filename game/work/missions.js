@@ -21,12 +21,11 @@ function missionStart(){
  Object.assign(G,{manual:0,runClock:0,queue:G.queue||[],flag:{},events:[],warnings:0,comboCash:0,shotsReady:false,kick:0,focus:0,aligned:0,bonusSec:0,baronPay:0,med:0});
  if(G.md==='weekly'||G.md==='endless')return;
  if(m.k==='recon'){
-  m.pts.forEach((q,j)=>{q.label=PHOTO_TARGETS[L]?.[j]||'Photo';q.wx=220+([0,-99,100][j])*(L===4?1:(L%3===0?-1:1));q.wy=BG.dist+H+240+j*(L===24?480:420)});
+  m.pts.forEach((q,j)=>{q.label=PHOTO_TARGETS[L]?.[j]||'Photo';q.wx=220+([0,-99,100][j])*(L===4?1:(L%3===0?-1:1));q.wy=BG.dist+H+240+j*(longSortie(L)?980:420)});
  }
- if(m.k==='escort'){G.fr.max*=L===3?1.95:L===13?1.45:1;G.fr.hp=G.fr.max}
+ if(m.k==='escort'){G.fr.max*=(L===3?1.95:L===13?1.45:1)*(longSortie(L)?2.1:1);G.fr.hp=G.fr.max}
  if(m.k==='bridge'){m.axles=0;m.guard=0;m.hitAt=0;m.deadline=(m.wb-BG.dist+120)/40}
- if(L===1)G.dur=40;
- if(L===2||L===3)G.dur=43;
+ G.dur=sortieLength(L);
  if(L===60&&S.stars[58]&1)G.escortIntel=true;
 }
 function photoRadius(){
@@ -42,6 +41,8 @@ function allowWave(){
  if(L===2||L===12)return !((t>2&&t<12)||(t>19&&t<28));
  if(L===3)return t>13;
  if(L===26&&t>13&&t<21||L===13&&t<11)return false;
+ /* The sky has room for so many big aircraft. */
+ if(longSortie(L)&&G.en.filter(e=>WIDE[e.k]&&!e.gone&&e.y<H).length>=4)return false;
  return !G.ms.exit
 }
 function missionStep(dt){
@@ -78,12 +79,12 @@ function guardWave(side,t,k='kami'){
  onceAt('entry'+t,t+2,()=>{if(G.fr)missionUnit(k,side<0?55:305,'raider',{tf:1,ft:.5})})
 }
 function convoyWave(){
- const L=G.L,m=G.ms,wave=m.s2?2:1,sea=bgKind<2;
+ const L=G.L,m=G.ms,wave=m.s3?3:m.s2?2:1,sea=bgKind<2;
  for(let j=0;j<4;j++){
-  const side=wave===1?-1:1,x=180+side*(L===2?65:98)+(j%2?14:-14);
-  let e=missionUnit(sea?'boat':j%2?'truck':'tank',x,'cargo',{mc:1,group:wave,rank:j,ground:true,wy:BG.dist+H+32+j*(L===42?53:38),wx:x+40,v:L===22?15:21,road:!sea});
+  const side=wave%2?-1:1,x=180+side*(L===2?65:98)+(j%2?14:-14);
+  let e=missionUnit(sea?'boat':j%2?'truck':'tank',x,'cargo',{mc:1,group:wave%2?1:2,rank:j,ground:true,wy:BG.dist+H+32+j*(L===42?53:38),wx:x+40,v:L===22?15:21,road:!sea});
   if(L===2||L===12)e.hp=e.max*=.6;
-  if(L===22||L===52){e.portal=106;e.gateX=wave===1?91:269;e.v=14;e.wy=BG.dist+H+32+j*52}
+  if(L===22||L===52){e.portal=106;e.gateX=wave%2?91:269;e.v=14;e.wy=BG.dist+H+32+j*52}
   if(L===42)e.wy=BG.dist+H+32+Math.floor(j/2)*148+j%2*34;
   if(L===32){e.wx=220+side*100;e.v=10}
  }
@@ -120,6 +121,7 @@ function missionEvents(dt){
  secondSalvo(dt);
  if(G.md==='weekly'||G.md==='endless'||G.tut||G.phase!=='waves'||G.ms.exit)return;
  const m=G.ms,L=G.L,t=G.t;
+ secondAct();
  if(m.k==='convoy'){
   for(const sec of [3,L===32?4.7:20])onceAt('wave'+sec,sec,()=>{warnFlight((sec===3?'Wave 1 • ':'Wave 2 • ')+(L===22?'Tunnel opens':L===52?'Follow the flare':bgKind<2?(sec===3?'Left':'Right'):'Follow the road'),1.9);G.signal={x:bgKind<2||L===22||L===52?(sec===3?91:269):180,time:2}});
   for(const e of G.en)if(e.mc&&!e.gone){
@@ -145,11 +147,11 @@ function missionEvents(dt){
  case 19:at(3,()=>warnFlight('Leave the engine running for a medal'));break;
  case 21:at(4,()=>{ground('radar',70,'radar');unit('heavy',284,'cache',{ft:999,mute:1})});break;
  case 23:at(8,()=>G.lightsUntil=18);break;
- case 24:at(27,()=>warnFlight('Watch for the rocket launch'));break;
+ case 24:at(50,()=>warnFlight('Watch for the rocket launch'));break;
  case 26:at(17,()=>{unit('ufo',160,'visitor',{hy:160,dir:1})});break;
  case 27:at(4,()=>ground('biker',240,'bike'));break;
  case 28:at(14,()=>{m.crate={x:G.px<180?254:106,y:H-10};warnFlight('Take the repair or let it reach your wing')});break;
- case 29:at(29,()=>warnFlight('Alien panel on approach'));break;
+ case 29:at(53,()=>warnFlight('Alien panel on approach'));break;
  case 31:at(4,()=>{ground('aa',180,'shielded');for(let x of [94,266])unit('drone',x,'power')});break;
  case 33:at(6,()=>unit('drone',88,'flarer'));at(10,()=>{if(!G.flareDown)for(let i=0;i<3;i++)unit('kami',80+i*85,'raider',{tf:1})});break;
  case 34:at(2,()=>warnFlight('Follow the bubbles'));break;

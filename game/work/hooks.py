@@ -129,3 +129,24 @@ for a,b in (('vx*sp*dt','vx*sp*pd'),('vy*sp*dt','vy*sp*pd'),('(G.py-G.ly)/dt/sp'
 rep(1733,"st.transform='translate('+(Math.random()*2-1)*sk*.6+'px,'+(Math.random()*2-1)*sk*.6+'px)';else if(st.transform)st.transform=''","{SHK=[(Math.random()*2-1)*sk*.6,(Math.random()*2-1)*sk*.6];st.transform='translate('+SHK[0]+'px,'+SHK[1]+'px)'}else if(st.transform){SHK=[0,0];st.transform=''}")
 rep(1736,'function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}','let SHK=[0,0];function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left+SHK[0])/r.width*W,(e.clientY-r.top+SHK[1])/r.height*H]}')
 rep(1747,"addEventListener('pointercancel',()=>{","addEventListener('pointercancel',e=>{if(e.pointerId!==pid)return;")
+
+# Longer sorties: formations follow their own path, and a third column joins the convoys. See sorties.js.
+rep(1133,"else if(e.k==='ace')aceStep(e,dt);","else if(e.path)flyPath(e,dt);else if(e.k==='ace')aceStep(e,dt);")
+rep(1223,"if(m.s2&&!m.left","if(thirdColumn()&&!m.s3&&G.t>THIRD(G.L)){m.s3=1;misConvoy();m.left=4}if(m.s2&&(m.s3||!thirdColumn())&&!m.left")
+rep(1095,"if(e.k==='heavy'||","if(e.leader)G.pk.push({x:e.x-16,y:e.y,k:G.hp<G.maxHp*.8?'fix':'shield',t:0});if(e.k==='heavy'||")
+# One ring for each hit the shield can still take.
+rep(1169,"G.tmp.shield--;G.inv=.4;return","shieldHit();return")
+i=L[1724].index("if(G.tmp.shield){cx.globalCompositeOperation='lighter';");j=L[1724].index('cx.fill()}',i)+10
+L[1724]=L[1724][:i]+"if(G.tmp.shield||G.ring)drawShield(cx);"+L[1724][j:]
+# Graphics that find their own level. See quality.js.
+rep(566,"S.q==='low'?1:S.q==='high'?2:1.5","QDPR[S.q]||1.5")
+rep(708,"(S.q==='low'?500:S.q==='high'?2600:1500)","(QTREES[S.q]||1500)")
+cut(1578,1578)
+cut(1580,1580)
+rep(1809,"Graphics: ${QN[S.q]||'medium'}","Graphics: ${qualityLabel()}")
+rep(1809,"Lower the graphics setting if the game stutters on your phone.","Auto uses the best graphics your phone can run smoothly.")
+rep(1501,"setQ({low:'med',med:'high',high:'low'}[S.q]||'med')","nextQuality()")
+rep(179,"album:{},","album:{},qm:'',qa:null,")
+rep(1127,"(G.nogun?1.5:1)","(G.nogun?(longSortie(L)?2.3:1.5):longSortie(L)&&L<11&&G.t>28?1.6:1)")
+# Twice as many targets in a longer flight: the combo pays a little less for each, so the workshop keeps its pace.
+rep(1232,"Math.min(8,Math.floor(G.combo/5))","comboPay()")

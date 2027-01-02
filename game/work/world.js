@@ -7,14 +7,14 @@ function lastChunk(){return Math.max(-1,...BG.ch.keys(),...BG.pend)}
 function bossLane(L,md,d0){
  const kind=SURFACE[BOSS[regionOf(L)][0]];
  if(md==='weekly')return kind&&{t:kind,a:d0+350,b:1e9};
- return L%5===0&&kind&&md!=='endless'?{t:kind,a:d0+1400,b:1e9}:null;
+ return L%5===0&&kind&&md!=='endless'?{t:kind,a:d0+1400+(sortieLength(L)-28)*40,b:1e9}:null;
 }
 /* Every flight leaves from its own clear strip. It is usually ready before the results screen closes. */
 function homeAt(n,L,md){
  for(const z of zoneList())if(z.b>n*CH-40)z.b=n*CH-40;
  const d0=n*CH;zoneAdd({t:'h',a:d0-240,b:d0+560});
  const lane=bossLane(L,md,d0);if(lane)zoneAdd(lane);
- if(md!=='weekly'&&md!=='endless'&&(L===7||L===37))for(const a of [620,1300])zoneAdd({t:'s',a:d0+a,b:d0+a+460}); /* room for both boat convoys among the islands */
+ if(md!=='weekly'&&md!=='endless'&&(L===7||L===37))for(const a of [620,1300,1300+(THIRD(L)-22)*40])zoneAdd({t:'s',a:d0+a,b:d0+a+460}); /* room for the three boat convoys among the islands */
  if(md!=='weekly'&&md!=='endless'&&OPEN_LEVELS.includes(L))zoneAdd({t:'o',a:d0+230,b:d0+4200});
  return d0
 }
@@ -201,9 +201,9 @@ function airRoom(dt){
  for(let i=0;i<q.length;i++)for(let j=i+1;j<q.length;j++){
   const a=q[i],b=q[j],need=a.r*WIDE[a.k]+b.r*WIDE[b.k],dx=b.x-a.x,dy=b.y-a.y;
   if(Math.abs(dy)>=need||dx*dx+dy*dy>=need*need)continue;
-  const v=Math.min((a.y<0||b.y<0?150:45)*dt,(Math.sqrt(need*need-dy*dy)-Math.abs(dx))/2),s=dx>0||!dx&&i%2?1:-1;
-  for(const [e,d]of [[a,-s],[b,s]]){if(e.k==='gondola')continue; /* it hangs on its cable */
-   if(e.dir&&(e.x>40||d>0)&&(e.x<W-40||d<0))e.dir=d;const x=clamp(e.x+d*v,24,W-24)-e.x;e.x+=x;if(e.x0!==undefined)e.x0+=x}
+  const v=Math.min((a.y<0||b.y<0?150:a.path||b.path?130:70)*dt,(Math.sqrt(need*need-dy*dy)-Math.abs(dx))/(a.path||b.path?1:2)),s=dx>0||!dx&&i%2?1:-1;
+  for(const [e,d]of [[a,-s],[b,s]]){if(e.k==='gondola'||e.path)continue; /* one hangs on its cable, the squadron leader keeps its course */
+   if(e.dir&&(e.x>40||d>0)&&(e.x<W-40||d<0))e.dir=d;const x=clamp(e.x+d*v,24,W-24)-e.x;if(!x&&(a.path||b.path))e.y-=Math.min(40,e.y+60)*dt*3;e.x+=x;if(e.x0!==undefined)e.x0+=x}
  }
 }
 

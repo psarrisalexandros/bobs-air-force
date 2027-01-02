@@ -209,7 +209,7 @@ function action(b,d,a){
  }
  return true
 }
-bootPilot();
+bootPilot();startGraphics();
 function albumStrip(l,labels){
  return photoStrip({pts:labels.map((label,j)=>({label,ok:!!(S.captures[l]&1<<j),shot:S.album[l+'-'+j]}))})
 }

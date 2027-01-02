@@ -18,7 +18,7 @@ function initBoss(b){
  const r=regionOf(G.L);
  Object.assign(b,{ops:r+1,age:0,safe:0,next:1.55,cycle:0,turn:0,first:-1,phaseAt:0,choice:0,series:[],damageBank:0});
  // The first ship keeps all five points. Damage is scaled on the other bosses only for very heavy builds.
- const scale=G.md==='endless'?.42:[.55,1,.86,1,1,.94,1.08,1.12,1.19,1.32,1.48,1.68][r];
+ const scale=G.md==='endless'?.42:[.55,1,.86,1,1,.94,1.08,1.12,1.19,1.32,1.48,1.68][r]*bossStretch(r);
  for(const p of b.pts){p.max*=scale;p.hp=p.max}
  const pair={1:[1,0],2:[1,2],6:[2,3],7:[1,3],10:[1,2],11:[1,2]}[r];
  b.pair=pair||null;if(pair)b.act=pair[0];
@@ -35,7 +35,7 @@ function effectiveHit(b,d){
  const p=b.pts[b.act],r=b.ops-1;
  if(r>=6&&G.md!=='endless'){
   // Keep powerful weapons useful while giving a readable attack cycle at the end of the campaign.
-  const window=[0,0,0,0,0,0,3,3.8,4,4.6,5.3,10.6][r];
+  const window=[0,0,0,0,0,0,3,3.8,4,4.6,5.3,10.6][r]*bossStretch(r);
   const cap=p.max*(.1+Math.max(0,b.age-b.phaseAt)*.90/window);
   const available=Math.max(0,cap+(p.carry||0)-(p.max-p.hp));const paid=Math.min(available,d);
   if(r===11)b.damageBank=Math.min(p.max*.24,b.damageBank+(d-paid)*.15);
@@ -45,7 +45,7 @@ function effectiveHit(b,d){
 }
 function nextPoint(b,remaining,old){
  if(b.first===-1)b.first=b.act;
- b.series.push(b.act);b.phaseAt=b.age;
+ b.series.push(b.act);b.phaseAt=b.age;bossCalls(remaining.length);
  if(b.ops===12&&b.series.length===4){b.next=b.age+.45;b.exposed=0;b.safe=.35;b.laneTime=0;G.tg=[];warnFlight('Core unlocking',.45)}
  b.choice=0;
  if(remaining.length===2){b.next=b.age+1.6;b.turn=0;b.cycle=0;b.safe=.66;b.scan=null;G.eb=G.eb.filter(q=>q.y>H*.68);b.beam=false}

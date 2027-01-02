@@ -74,9 +74,9 @@ story(6);G.ms.done=true;allDown();S.stars[6]=2;levelClear();verify(starsOf(6)===
 story(5);G.phase='boss';makeBoss();const a=G.bossObj;a.y=130;a.in=true;S.auto=false;G.px=a.x+a.pts[a.act].x;for(let i=0;i<40;i++)flightClock(1/60);verify(G.focus>0&&shotSpread()<.02,'manual focus');
 for(const l of [22,52]){fresh();fill();S.level=l;act('fly');settle();G.inv=999;
  let sec=0,first=false,second=false,hid=false,accessible=true;
- while(mode==='play'&&sec<80){step(10);sec+=1/6;for(const e of G.en)if(e.mc){if(e.hid){hid=true;const hp=e.hp;hurt(e,1000);if(e.hp!==hp)accessible=false}else if(e.y>0){if(e.group===1)first=true;else second=true}}}
- verify(hid&&accessible&&first&&second&&mode==='over'&&G.ms.tot===8&&G.ms.felled+G.ms.esc===8,'tunnel exposure and accounting '+l)}
-for(const l of [4,9,24,29,34,39,54,59]){story(l);G.inv=999;S.auto=false;G.py=65;G.px=20;let at=0;for(let j=0;j<90*60&&mode==='play';j++){step(1);if(G.ms.exit&&!at)at=G.runClock}
+ while(mode==='play'&&sec<115){step(10);sec+=1/6;for(const e of G.en)if(e.mc){if(e.hid){hid=true;const hp=e.hp;hurt(e,1000);if(e.hp!==hp)accessible=false}else if(e.y>0){if(e.group===1)first=true;else second=true}}}
+ verify(hid&&accessible&&first&&second&&mode==='over'&&G.ms.tot===12&&G.ms.felled+G.ms.esc===12,'tunnel exposure and accounting '+l)}
+for(const l of [4,9,24,29,34,39,54,59]){story(l);G.inv=999;S.auto=false;G.py=65;G.px=20;let at=0;for(let j=0;j<125*60&&mode==='play';j++){step(1);if(G.ms.exit&&!at)at=G.runClock}
  verify(mode==='over'&&at&&Math.abs(G.runClock-at-6)<.08,'last photo deadline '+l)}
 fresh();fill();S.won=true;act('endless');settle();G.inv=999;
 for(let i=1;i<=3;i++){

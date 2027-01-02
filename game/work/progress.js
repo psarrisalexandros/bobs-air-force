@@ -22,7 +22,8 @@ function cleanPilot(raw,paid){
   if(['stars','loss','captures'].includes(k)&&!(+id>=1&&+id<=60))continue;
   if(k==='rk'){if(Number.isFinite(v))s.rk[id]=Math.min(1,Math.max(0,v))}else s[k][id]=num(v,0,k==='stars'||k==='captures'?7:99999999)
  }
- for(const [k,v]of Object.entries({ctrl:['finger','float','fixed'],q:['low','med','high'],chat:['off','less','normal'],bombType:['cluster','bomb'],side:[1,-1],offset:[35,55,80]}))if(v.includes(raw[k]))s[k]=raw[k];
+ for(const [k,v]of Object.entries({ctrl:['finger','float','fixed'],q:['low','med','high','max'],qm:['auto','set'],chat:['off','less','normal'],bombType:['cluster','bomb'],side:[1,-1],offset:[35,55,80]}))if(v.includes(raw[k]))s[k]=raw[k];
+ if(raw.qa&&Array.isArray(raw.qa.fail))s.qa={lv:num(raw.qa.lv,0,3),fail:[0,1,2,3].map(i=>num(raw.qa.fail[i],0,9)),day:String(raw.qa.day||'').slice(0,10)};
  if(/^\d{4}-\d\d?-\d\d?$/.test(raw.daily))s.daily=raw.daily;
  s.wk={id:num(raw.wk?.id),best:Number.isFinite(raw.wk?.best)?raw.wk.best:0,done:num(raw.wk?.done,0,1)};
  if(Object.hasOwn(UP,raw.deal?.k)&&[20,25,30].includes(raw.deal.pct))s.deal={k:raw.deal.k,n:num(raw.deal.n,1,3),pct:raw.deal.pct};
@@ -49,7 +50,7 @@ function decodeSave(t){if(!t||t.length>300000)throw Error();return cleanPilot(JS
 function replacePilot(next){
  const old=S;
  try{localStorage.setItem(DB+'-backup',JSON.stringify(S))}catch{storageProblem=true;toast('Could not back up your pilot. Nothing changed.');return false}
- S=Object.assign(next,purchases(old));if(!save()){S=old;toast('Could not save your pilot. Nothing changed.');return false}
+ S=Object.assign(next,purchases(old),{q:old.q,qm:old.qm,qa:old.qa}); /* graphics belong to the device, not to the pilot */if(!save()){S=old;toast('Could not save your pilot. Nothing changed.');return false}
  saveRights();OV=null;G=null;pendingSave=null;selPlane=null;carryDeaths=0;menu();return true
 }
 function rewarded(kind,ok){
