@@ -32,7 +32,7 @@ function pilotArt(){
 function menu(){
  OV=null;G=null;LAST=null;pendingSave=null;pendingReset=false;inArchive=false;
  setMusic('menu');mode='menu';hud.hidden=true;initBg(S.level);layoutControls();NAVK='home';
- const l=S.level,n=totalStars(),r=regionOf(l),next=PLANES.find(p=>p.id===S.pin)||PLANES.find(p=>!S.planes.includes(p.id));
+ const l=S.level,n=totalStars(),r=regionOf(l),next=PLANES.find(p=>!S.planes.includes(p.id));
  const missed=Array.from({length:S.cleared},(_,j)=>j+1).find(j=>starsOf(j)<3);
  panel(`<div class="row"><small class="grow">★ ${n} / 180</small>${coinBtn()}</div>
  <div class="mast"><h1>BOB'S<br>AIR FORCE</h1><canvas id="pvhome" width="640" height="302"></canvas><p>${S.won?'“Do we put it back?”':'“I’ll fly. You make me look good.”'}</p></div>
@@ -40,7 +40,7 @@ function menu(){
  <h2>${l%5?MIS[pickMission(l)][0]:BOSS[r][1]}</h2><p>${BRIEF[l-1]}</p>${l===60?finalIntel():''}
  <div class="strip">${plane().name} · Gun ${lvl('gun')} <b>${S.tries} ♥ · ${S.auto?'AUTO':'YOU'}</b></div></section>
  <button class="go" data-a="fly">${S.won?'Replay the Moon':'Fly '+fmt(l)}  ›</button>
- ${S.won?'<button data-a="recap">Flight log &amp; Endless</button>':S.pin&&next?bestBtn():missed?`<button data-replay="${missed}">Replay ${fmt(missed)} · ${3-starsOf(missed)} ★ left</button>`:`<button class="dispatch" data-a="today">Daily · ${S.daily===today()?'Complete':'+'+dailySpec().reward+' coins'} <span>View mission ›</span></button>`}`,1);SCR='menu';pilotArt()
+ ${S.won?'<button data-a="recap">Flight log &amp; Endless</button>':missed?`<button data-replay="${missed}">Replay ${fmt(missed)} · ${3-starsOf(missed)} ★ left</button>`:`<button class="dispatch" data-a="today">Daily · ${S.daily===today()?'Complete':'+'+dailySpec().reward+' coins'} <span>View mission ›</span></button>`}`,1);SCR='menu';pilotArt()
 }
 function hangar(){
  OV=null;G=null;LAST=null;mode='shop';setMusic('menu');hud.hidden=true;NAVK='hangar';selPlane=S.plane;
@@ -54,7 +54,7 @@ function planeCompare(p){
  const diff=(v,w)=>v-w>0?'+'+(v-w).toFixed(0):String(Math.round(v-w)),o=plane(),own=S.planes.includes(p.id);
  return `<section class="brief"><small>${p.id===o.id?'AIRCRAFT ROLE':'COMPARED WITH '+o.name}</small><p>${airRole[p.id]}</p>
  ${p!==o?`<p>Hull ${diff(p.hp,o.hp)} · Speed ${diff(p.speed,o.speed)} · Gun cap ${diff(p.caps.gun,o.caps.gun)}</p>`:''}
- ${!own?`<p class="note">${S.coins<p.price?'Save '+(p.price-S.coins)+' more':'Balance after purchase · '+(S.coins-p.price)}</p><button data-a="pin">${S.pin===p.id?'Remove savings goal':'Save for this aircraft'}</button>`:''}
+ ${!own?`<p class="note">${S.coins<p.price?'Need '+(p.price-S.coins)+' more coins':'Balance after purchase · '+(S.coins-p.price)}</p><button class="go" data-a="buyp" ${S.coins<p.price?'disabled':''}>Buy & equip · ${p.price}</button>`:p!==o?'<button class="go" data-a="usep">Fly this one</button>':''}
  ${p===o&&p.id==='f16'?`<button data-a="spread">Salvo · ${S.spread?'Wide':'Tight'}</button>`:''}</section>`
 }
 function upgradeDemo(fits,np,show,pr,have){
@@ -189,7 +189,6 @@ function action(b,d,a){
  case 'endless':if(S.won)startLevel({md:'endless',L:31});break;
  case 'upg':upg();break;
  case 'hangar':hangar();break;
- case 'pin':S.pin=selPlane===S.pin?'':selPlane;save();planes();break;
  case 'spread':S.spread=!S.spread;save();planes();break;
  case 'side':S.side*=-1;save();crew();break;
  case 'offset':S.offset=({35:55,55:80,80:35})[S.offset];save();settings();break;

@@ -68,8 +68,6 @@ function endlessOver(){
  panel(`<div class="card"><small>SECTOR ${G.leg} · BEST ${S.best} KM</small><h2>${best?'New record!':'Patrol over'}</h2><p>${km} km · Best combo ${G.cmax}</p><p class="coins" id="earned">+${coins}</p><button class="go" data-a="endless">Fly again</button>${doubleButton()}<button data-a="menu">Home</button></div>`,1)
 }
 function bestBuy(){
- const pin=PLANES.find(q=>q.id===S.pin&&!S.planes.includes(q.id));
- if(pin)return [pin.price,pin.name,'p',pin.id,'Savings goal'];
  const options=[],m=S.log.at(-1)?.why===3?'escort':pickMission(S.level);
  const needs=({escort:['doris','missile','drone','aim'],recon:['dodge','armor','pru'],convoy:['gun','elec','cluster','aim'],boss:['gun','armor','missile'],bridge:['bomb','laser','aim']})[m]||['gun','armor','aim'];
  for(const k of needs){

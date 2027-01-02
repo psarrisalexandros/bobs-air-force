@@ -23,7 +23,6 @@ function cleanPilot(raw,paid){
   if(k==='rk'){if(Number.isFinite(v))s.rk[id]=Math.min(1,Math.max(0,v))}else s[k][id]=num(v,0,k==='stars'||k==='captures'?7:99999999)
  }
  for(const [k,v]of Object.entries({ctrl:['finger','float','fixed'],q:['low','med','high'],chat:['off','less','normal'],bombType:['cluster','bomb'],side:[1,-1],offset:[35,55,80]}))if(v.includes(raw[k]))s[k]=raw[k];
- if(known(raw.pin))s.pin=raw.pin;
  if(/^\d{4}-\d\d?-\d\d?$/.test(raw.daily))s.daily=raw.daily;
  s.wk={id:num(raw.wk?.id),best:Number.isFinite(raw.wk?.best)?raw.wk.best:0,done:num(raw.wk?.done,0,1)};
  if(Object.hasOwn(UP,raw.deal?.k)&&[20,25,30].includes(raw.deal.pct))s.deal={k:raw.deal.k,n:num(raw.deal.n,1,3),pct:raw.deal.pct};
