@@ -134,10 +134,9 @@ rep(1747,"addEventListener('pointercancel',()=>{","addEventListener('pointercanc
 rep(1133,"else if(e.k==='ace')aceStep(e,dt);","else if(e.path)flyPath(e,dt);else if(e.k==='ace')aceStep(e,dt);")
 rep(1223,"if(m.s2&&!m.left","if(thirdColumn()&&!m.s3&&G.t>THIRD(G.L)){m.s3=1;misConvoy();m.left=4}if(m.s2&&(m.s3||!thirdColumn())&&!m.left")
 rep(1095,"if(e.k==='heavy'||","if(e.leader)G.pk.push({x:e.x-16,y:e.y,k:G.hp<G.maxHp*.8?'fix':'shield',t:0});if(e.k==='heavy'||")
-# One ring for each hit the shield can still take.
+# Every shield pickup adds one hit, up to three. The bar under the health shows them; the green circle is the old one.
+rep(1165,"m.shield=3","m.shield=Math.min(3,m.shield+1)")
 rep(1169,"G.tmp.shield--;G.inv=.4;return","shieldHit();return")
-i=L[1724].index("if(G.tmp.shield){cx.globalCompositeOperation='lighter';");j=L[1724].index('cx.fill()}',i)+10
-L[1724]=L[1724][:i]+"if(G.tmp.shield||G.ring)drawShield(cx);"+L[1724][j:]
 # Graphics that find their own level. See quality.js.
 rep(566,"S.q==='low'?1:S.q==='high'?2:1.5","QDPR[S.q]||1.5")
 rep(708,"(S.q==='low'?500:S.q==='high'?2600:1500)","(QTREES[S.q]||1500)")

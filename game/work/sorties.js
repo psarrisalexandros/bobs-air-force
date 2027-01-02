@@ -71,7 +71,7 @@ function secondAct(){
   guardWave(-1,L===18?43:40,L===18?'heli':L===58?'drone':'kami');guardWave(1,57,L===18?'heli':L===58?'drone':'kami');
   raid(33,mix[0]);raid(48,mix[1]);raid(65,'hunt');supply(52);break;
  case 'recon':
-  raid(13,'flak');raid(29,mix[0]);raid(37,'flak');raid(51,mix[1]);supply(24,'shield');supply(44);supply(58,'shield');break;
+  raid(13,'flak');raid(29,mix[0]);raid(37,'flak');raid(51,mix[1]);supply(10,'shield');supply(24,'shield');supply(44);supply(58,'shield');break;
  case 'bridge':
   raid(46,mix[0]);raid(59,'lead');supply(50);break;
  default:
@@ -86,15 +86,13 @@ function bossCalls(left){
  if(left===2)G.pk.push({x:R(90,W-90),y:-10,t:0,k:G.hp<G.maxHp*.85?'fix':'shield'})
 }
 function comboPay(){return Math.min(longSortie(G.L)&&G.md!=='endless'?6:8,Math.floor(G.combo/5))}
-/* ---- the shield shows its hits: one ring for each ---- */
+/* ---- the shield: one hit for each pickup, up to three, shown in a bar under the health ---- */
 function shieldHit(){
- const n=--G.tmp.shield;G.ring={i:n};G.inv=.4;sfx('hit');
+ const n=--G.tmp.shield;G.lostShield={i:n,at:G.runClock};G.inv=.4;sfx('hit');
  G.pickup=[n?'SHIELD '+n+'/3':'SHIELD GONE',1.8]
 }
-function drawShield(c,dt=1/60){
- const n=G.tmp.shield,R0=[27,36,45],col=['#ffd45e','#8dffb0','#7ee6ff'];
- const ring=(r,i,a,w)=>{c.globalAlpha=a*.35;c.lineWidth=w*2.6;c.strokeStyle=col[i];c.beginPath();c.arc(0,0,r,0,TAU);c.stroke();c.globalAlpha=a;c.lineWidth=w;c.beginPath();c.arc(0,0,r,0,TAU);c.stroke()};
- if(n){c.globalAlpha=.16;c.fillStyle=col[n-1];c.beginPath();c.arc(0,0,R0[n-1],0,TAU);c.fill();for(let i=0;i<n;i++)ring(R0[i],i,.9,2.4)}
- const g=G.ring;if(g){const u=(G.runClock-(g.at??=G.runClock))/.45;if(u>=1)G.ring=null;else if(!S.calm)ring(R0[g.i]+26*u,g.i,(1-u)*.9,3)}
- c.globalAlpha=1
+const SHIELD_BLUE='#3fa9ff';
+function shieldBar(x,y,w,h){
+ const n=G.tmp.shield,gap=3,s=(w-2*gap)/3,l=G.lostShield,u=l?(G.runClock-l.at)/.6:1;
+ for(let i=0;i<3;i++)rectHUD(x+i*(s+gap),y,s,h,i<n?SHIELD_BLUE:u<1&&l.i===i?'#ffffff':'#253646',2)
 }

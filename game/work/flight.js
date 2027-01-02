@@ -76,7 +76,7 @@ function changeSector(buff){
 }
 Object.assign(PICK,{laser:['LASER','#77ffed'],elec:['ARC','#a7b3ff']});
 function pickupOptions(){
- return Object.keys(PICK).filter(k=>k==='laser'||k==='elec'?!G.nogun&&lvl(k)<plane().caps[k]&&!G.tmp[k]:k==='fix'?G.hp<G.maxHp:!G.nogun||k==='shield')
+ return Object.keys(PICK).filter(k=>k==='laser'||k==='elec'?!G.nogun&&lvl(k)<plane().caps[k]&&!G.tmp[k]:k==='fix'?G.hp<G.maxHp:k==='shield'?G.tmp.shield<3:!G.nogun)
 }
 function shotSpread(){return G.focus ? .009:plane().id==='f16'?(S.spread?.145:.023):.085}
 function bombAction(tx,ty){

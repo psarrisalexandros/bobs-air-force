@@ -99,13 +99,13 @@ function drawFlightOverlay(){
 function flightHUD(m){
  const b=G.bossObj,f=G.fr,frac=G.hp/G.maxHp;
  const status={sweep:Math.round(100*G.killed/Math.max(1,G.spawned))+'% / 70%',convoy:(m.felled||0)+'/'+convoySize()+' · '+(m.s1?(m.s3?3:m.s2?2:1)+'/'+convoySize()/4:'Incoming'),bridge:m.done?'Bridge down':m.fail?'Crossed':G.tr?.dead?'Engine stopped':Math.ceil(m.eta||0)+' s to bridge',escort:f?'Escort · '+escortPercent(f)+'%':'Escort lost',recon:m.exit?'Home in '+Math.ceil(Math.max(0,m.exit-G.t))+' s':'Photos '+m.n+'/3',boss:G.md==='weekly'?G.bt.toFixed(1)+' s':b?b.pts.filter(q=>q.hp>0).length+' targets':'Approach',endless:distanceKm()+' km'};
- rectHUD(8,9,108,39);rectHUD(14,15,96,7,'#253646');rectHUD(14,15,96*clamp(frac,0,1),7,frac<.3?coral:mint);
- ink((G.md==='story'?'♥'.repeat(S.tries)+'   ':'')+'LV '+fmt(G.L)+' · '+Math.ceil(frac*100)+'%',14,39,cream,11,'left',96);
+ rectHUD(8,9,108,39);rectHUD(14,15,96,7,'#253646');rectHUD(14,15,96*clamp(frac,0,1),7,frac<.3?coral:mint);shieldBar(14,24,96,6);
+ ink((G.md==='story'?'♥'.repeat(S.tries)+'   ':'')+'LV '+fmt(G.L)+' · '+Math.ceil(frac*100)+'%',14,43,cream,11,'left',96);
  rectHUD(120,9,119,39);ink(MIS[m.k][0].toUpperCase(),180,23,skyblue,10,'center',112);ink((m.fail?'× ':m.done?'✓ ':'')+status[m.k],180,40,m.fail?coral:m.done?mint:amber,12,'center',112);
  const u=G.md==='endless'?1-(G.nextLeg-G.runClock)/90:G.t/G.dur;
  if(!b){rectHUD(9,51,230,3,'#182836');rectHUD(9,51,230*clamp(u,0,1),3,amber)}
  if(G.combo>=5){ink('Combo '+G.combo+' · +'+comboPay()+' per kill',350,68,amber,11,'right');rectHUD(252,72,98*clamp(G.cT/2.8,0,1),3,amber)}
- const active=Object.entries(G.tmp).filter(([k,v])=>v).map(([k])=>boostIcon[k]+' '+boostCount(k)).join('   ');
+ const active=Object.entries(G.tmp).filter(([k,v])=>v&&k!=='shield').map(([k])=>boostIcon[k]+' '+boostCount(k)).join('   ');
  if(active)ink('TEMP  '+active,10,69,mint,10,'left',194);
  if(G.warning||G.msg&&!G.tut){const msg=G.warning?.text||G.msg[0];rectHUD(28,78,304,27);ink(msg,180,96,G.warning?amber:cream,13,'center',288)}
  if(G.pickup){const max=G.pickup[0].endsWith('MAX'),c=max?amber:mint,w=32+G.pickup[0].length*8;rectHUD(180-w/2,H-99,w,24);ink(G.pickup[0],180,H-82,c,13)}

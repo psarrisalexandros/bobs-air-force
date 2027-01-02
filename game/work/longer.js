@@ -1,13 +1,15 @@
-// Shield rings, longer sorties and automatic graphics. GAME=<html> node check.cjs longer.js
+// Shield bar, longer sorties and automatic graphics. GAME=<html> node check.cjs longer.js
 {
 let n=0;const ok=(v,t)=>{if(!v)throw Error('FAILED '+t);n++;sayLog('ok',n,t)};
 const fly=(L,o={})=>{fresh();fill();S.level=L;act('fly');settle();G.count=0;G.inv=999;Object.assign(S,o)};
-// shield: one ring fewer with every hit, then the hull
-fly(6);G.inv=0;G.tmp.shield=3;const hp=G.hp;
-for(const left of [2,1,0]){damage(10);ok(G.tmp.shield===left&&G.hp===hp&&G.ring.i===left&&G.pickup[0]===(left?'SHIELD '+left+'/3':'SHIELD GONE'),'shield '+left);G.inv=0}
+// shield: one third for each pickup, one third less with every hit, then the hull
+fly(6);S.auto=false;
+for(const n of [1,2,3,3]){G.en=[];G.eb=[];G.pk=[{x:G.px,y:G.py,t:0,k:'shield'}];step(1);ok(G.tmp.shield===n&&G.pickup[0]==='SHIELD · '+n+'/3'+(n===3?' MAX':''),'pickup '+n)}
+ok(!pickupOptions().includes('shield'),'a full shield drops no more');
+const cells=()=>{let r=[];const f=rectHUD;rectHUD=(x,y,w,h,c)=>r.push(c);G.lostShield=null;shieldBar(0,0,96,5);rectHUD=f;return r.filter(c=>c===SHIELD_BLUE).length};
+ok(cells()===3,'bar full');G.inv=0;const hp=G.hp;
+for(const left of [2,1,0]){damage(10);ok(G.tmp.shield===left&&G.hp===hp&&G.pickup[0]===(left?'SHIELD '+left+'/3':'SHIELD GONE')&&cells()===left,'shield '+left);G.inv=0}
 G.dr=[];damage(10);ok(G.hp<hp,'hull after the shield');
-const rings=k=>{let r=[];const c=new Proxy({},{get:(t,p)=>p==='arc'?(x,y,q)=>r.push(q):p in t?t[p]:()=>{},set:(t,p,v)=>(t[p]=v,true)});G.ring=null;G.tmp.shield=k;drawShield(c);return new Set(r).size};
-ok([1,2,3].every(k=>rings(k)===k)&&rings(0)===0,'1, 2 or 3 rings');
 // first missions stay short, later ones have a third convoy column and formations
 ok([1,2,3].map(sortieLength).join()==='40,43,43','missions 1-3 untouched');
 for(const L of [7,12]){fly(L);let s=0;while(mode==='play'&&s<120){step(30);s+=.5;}const seen=Object.keys(G.flag).filter(k=>/^raid/.test(k));ok(G.ms.tot===12&&seen.length>=2&&s>70&&s<100,'mission '+L+' three columns '+G.ms.tot+', formations '+seen+', '+s+' s')}
